@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تحديات مخامر الصالحاني</title>
+    <style>
+        :root {
+            --bg: #0f1115;
+            --card: #181b22;
+            --surface: #232833;
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --red: #e11d48;
+            --blue: #2563eb;
+            --green: #16a34a;
+            --neon-green: #22ff55;
+            --amber: #d97706;
+            --teal: #0d9488;
+            --purple: #7c3aed;
+            --border: #2b3140;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 16px;
+            overflow-x: hidden;
+        }
+
+        .app {
+            width: 100%;
+            max-width: 430px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+            position: relative;
+            z-index: 2;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .intro-box {
+            text-align: center;
+            padding: 28px 10px 14px;
+        }
+
+        .intro-title {
+            margin: 0 0 26px;
+            font-size: 26px;
+            line-height: 1.45;
+            font-weight: 800;
+            color: #ffffff;
+        }
+
+        .btn-start-neon {
+            background: var(--neon-green);
+            color: #071b0d;
+            font-size: 19px;
+            font-weight: 800;
+            padding: 15px 18px;
+            border-radius: 13px;
+            box-shadow: 0 0 24px rgba(34, 255, 85, 0.42);
+        }
+
+        h1 {
+            margin: 0 0 18px;
+            font-size: 22px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        h2 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 11px;
+            border: 1px solid #353d50;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 15px;
+            margin-bottom: 12px;
+            transition: border-color 0.15s ease;
+        }
+
+        input.invalid {
+            border-color: var(--red);
+            box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.25);
+        }
+
+        button {
+            width: 100%;
+            padding: 13px 14px;
+            border: 0;
+            border-radius: 11px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 10px;
+            transition: transform 0.06s ease, opacity 0.15s ease, background 0.15s ease;
+        }
+
+        button:active:not(:disabled) {
+            transform: scale(0.985);
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-rec {
+            background: var(--red);
+            color: #fff;
+        }
+
+        .btn-rev {
+            background: var(--blue);
+            color: #fff;
+        }
+
+        .btn-ok {
+            background: var(--green);
+            color: #fff;
+        }
+
+        .btn-end {
+            background: var(--purple);
+            color: #fff;
+        }
+
+        .btn-back {
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid #353c4f;
+        }
+
+        .btn-undo {
+            background: #332919;
+            color: #fcd34d;
+            border: 1px solid #92400e;
+            padding: 10px 12px;
+            font-size: 14px;
+        }
+
+        .btn-reset-sm {
+            width: auto;
+            margin: 0;
+            padding: 7px 12px;
+            font-size: 13px;
+            border-radius: 9px;
+            background: #33222b;
+            color: #fda4af;
+            border: 1px solid #7f1d1d;
+        }
+
+        .wave-box {
+            background: #12151c;
+            border: 1px solid #2b3242;
+            border-radius: 12px;
+            padding: 8px;
+            margin-bottom: 12px;
+        }
+
+        .wave-canvas {
+            display: block;
+            width: 100%;
+            height: 68px;
+            border-radius: 8px;
+        }
+
+        .speed-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .speed-btn {
+            flex: 1;
+            margin: 0;
+            padding: 8px 6px;
+            font-size: 13px;
+            border-radius: 9px;
+            background: var(--surface);
+            color: var(--muted);
+            border: 1px solid #353d50;
+            direction: ltr;
+        }
+
+        .speed-btn.active {
+            background: var(--blue);
+            color: #fff;
+            border-color: #60a5fa;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .score-card {
+            background: var(--surface);
+            border: 1px solid #32394a;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+
+        .score-name {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .score-val {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .players-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .btn-p1,
+        .btn-p2 {
+            width: 48%;
+            margin: 0;
+            padding: 14px 10px;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-p1 {
+            background: var(--amber);
+        }
+
+        .btn-p2 {
+            background: var(--teal);
+        }
+
+        .winner-box {
+            background: linear-gradient(135deg, #272042, #1b2a3b);
+            border: 1px solid #6d28d9;
+            border-radius: 16px;
+            padding: 22px 16px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .winner-label {
+            font-size: 13px;
+            color: #c4b5fd;
+            margin-bottom: 8px;
+        }
+
+        .winner-name {
+            font-size: 28px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .winner-scores {
+            font-size: 14px;
+            color: #e5e7eb;
+        }
+
+        .status {
+            margin-top: 8px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: var(--surface);
+            color: #d1d5db;
+            font-size: 13px;
+            text-align: center;
+        }
+
+        .status.error {
+            background: #331820;
+            color: #fda4af;
+            border: 1px solid #9f1239;
+        }
+
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 50;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="confettiCanvas"></canvas>
+
+    <div class="app">
+        <!-- الصفحة الافتتاحية -->
+        <section id="page0" class="page active">
+            <div class="intro-box">
+                <h1 class="intro-title">تحديات بمخامر الصالحانية</h1>
+                <button id="enterApp" class="btn-start-neon" type="button">فلنبدأ</button>
+            </div>
+        </section>
+
+        <!-- الصفحة 1: تسجيل أسماء اللاعبين -->
+        <section id="page1" class="page">
+            <h1>تسجيل أسماء اللاعبين : لمن استطاع اليه سبيلا</h1>
+
+            <label for="p1Name">اسم الزنجي الأول :</label>
+            <input id="p1Name" type="text" placeholder="مثال: صلحوني" required />
+
+            <label for="p2Name">اسم الزنجي الثاني :</label>
+            <input id="p2Name" type="text" placeholder="مثال: اب شيركو" required />
+
+            <button id="startGame" class="btn-ok" type="button">ابدأ التحدي</button>
+            <div id="p1Status" class="status">يجب إدخال اسماء زُنوج للمتابعة</div>
+        </section>
+
+        <!-- الصفحة 2: تحدي عكس الصوت -->
+        <section id="page2" class="page">
+            <div class="header-row">
+                <h2>تحدي عكس الصوت : عظم ربك ولا تكفر</h2>
+                <button id="p2Reset" class="btn-reset-sm" type="button">إعادة</button>
+            </div>
+
+            <div class="wave-box">
+                <canvas id="p2Wave" class="wave-canvas"></canvas>
+            </div>
+
+            <div class="speed-row" data-slot="p2">
+                <button class="speed-btn" type="button" data-rate="0.85">0.85x</button>
+                <button class="speed-btn active" type="button" data-rate="1">1.0x</button>
+                <button class="speed-btn" type="button" data-rate="1.15">1.15x</button>
+            </div>
+
+            <button id="p2Rec" class="btn-rec">تسجيل الصوت</button>
+            <button id="p2Rev" class="btn-rev" disabled>عكس الصوت</button>
+            <button id="p2Next" class="btn-ok" disabled>موافق</button>
+
+            <div id="p2Status" class="status">جاهز</div>
+        </section>
+
+        <!-- الصفحة 3: محاولة العكس -->
+        <section id="page3" class="page">
+            <div class="header-row">
+                <h2>محاولة العكس : الحجاب فريضة </h2>
+                <button id="p3Reset" class="btn-reset-sm" type="button">إعادة</button>
+            </div>
+
+            <div class="wave-box">
+                <canvas id="p3Wave" class="wave-canvas"></canvas>
+            </div>
+
+            <div class="speed-row" data-slot="p3">
+                <button class="speed-btn" type="button" data-rate="0.85">0.85x</button>
+                <button class="speed-btn active" type="button" data-rate="1">1.0x</button>
+                <button class="speed-btn" type="button" data-rate="1.15">1.15x</button>
+            </div>
+
+            <button id="p3Rec" class="btn-rec">تسجيل</button>
+            <button id="p3Rev" class="btn-rev" disabled>عكس وتشغيل</button>
+            <button id="p3Ok" class="btn-ok" disabled>موافق</button>
+            <button id="p3Back" class="btn-back">رجوع للصفحة الثانية</button>
+
+            <div id="p3Status" class="status">جاهز</div>
+        </section>
+
+        <!-- الصفحة 4: إضافة النقطة بعد الموافقة -->
+        <section id="page4" class="page">
+            <h1>إضافة النقطة : مع التحية للحرس الجمهوري</h1>
+
+            <div class="scoreboard">
+                <div class="score-card">
+                    <span id="scoreName1" class="score-name">اللاعب الأول</span>
+                    <span id="scoreVal1" class="score-val">0</span>
+                </div>
+                <div class="score-card">
+                    <span id="scoreName2" class="score-name">اللاعب الثاني</span>
+                    <span id="scoreVal2" class="score-val">0</span>
+                </div>
+            </div>
+
+            <div class="players-row">
+                <button id="addPointP1" class="btn-p1" type="button">اللاعب الأول</button>
+                <button id="addPointP2" class="btn-p2" type="button">اللاعب الثاني</button>
+            </div>
+
+            <button id="undoPoint" class="btn-undo" type="button" disabled>تراجع عن نقطة الجولة</button>
+            <button id="nextRound" class="btn-ok" type="button">جولة جديدة</button>
+            <button id="finishGame" class="btn-end" type="button">انتهينا</button>
+            <div id="p4Status" class="status">اختر اللاعب الذي يحصل على النقطة</div>
+        </section>
+
+        <!-- الصفحة 5: النتيجة النهائية -->
+        <section id="page5" class="page">
+            <h1>النتيجة النهائية</h1>
+
+            <div class="winner-box">
+                <div class="winner-label">الفائز بكأس العذارا هو: </div>
+                <div id="winnerName" class="winner-name">-</div>
+                <div id="winnerScores" class="winner-scores"></div>
+            </div>
+
+            <button id="playAgain" class="btn-ok" type="button">لعب من جديد</button>
+        </section>
+    </div>
+
+    <script>
+        let audioCtx = null;
+        let micStream = null;
+        let roundPointGiven = false;
+        let lastAwardedPlayer = null;
+        let waveAnimId = null;
+        let analyserNode = null;
+        let analyserSource = null;
+
+        const scores = {p1: 0, p2: 0};
+        const names = {p1: '', p2: ''};
+
+        const audioState = {
+            p2: {recorder: null, chunks: [], rawBuf: null, revBuf: null, rate: 1},
+            p3: {recorder: null, chunks: [], rawBuf: null, revBuf: null, rate: 1}
+        };
+
+        const $ = (id) => document.getElementById(id);
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        async function getMicStream() {
+            if (micStream && micStream.active) return micStream;
+            micStream = await navigator.mediaDevices.getUserMedia({
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    autoGainControl: true,
+                    channelCount: 1,
+                    sampleRate: 48000
+                }
+            });
+            return micStream;
+        }
+
+        function clearWave(canvasId) {
+            const canvas = $(canvasId);
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(280, Math.floor(rect.width || 360));
+            canvas.height = 68;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(0, canvas.height / 2 - 1, canvas.width, 2);
+        }
+
+        function startLiveWave(stream, canvasId) {
+            stopLiveWave();
+            const ctxAudio = ensureAudioCtx();
+            analyserNode = ctxAudio.createAnalyser();
+            analyserNode.fftSize = 256;
+            analyserSource = ctxAudio.createMediaStreamSource(stream);
+            analyserSource.connect(analyserNode);
+
+            const canvas = $(canvasId);
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(280, Math.floor(rect.width || 360));
+            canvas.height = 68;
+
+            const data = new Uint8Array(analyserNode.frequencyBinCount);
+            const barWidth = 2;
+            const gap = 2;
+            const barCount = Math.floor(canvas.width / (barWidth + gap));
+            const history = new Array(barCount).fill(0);
+            const centerY = canvas.height / 2;
+            const maxAmp = centerY - 6;
+
+            function draw() {
+                waveAnimId = requestAnimationFrame(draw);
+                analyserNode.getByteTimeDomainData(data);
+
+                let peak = 0;
+                for (let i = 0; i < data.length; i++) {
+                    const v = Math.abs(data[i] - 128) / 128;
+                    if (v > peak) peak = v;
+                }
+
+                history.shift();
+                history.push(Math.min(1, peak * 1.4));
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.fillStyle = '#3b82f6';
+
+                for (let i = 0; i < history.length; i++) {
+                    const barH = Math.max(2, history[i] * maxAmp * 2);
+                    const x = i * (barWidth + gap);
+                    ctx.fillRect(x, centerY - barH / 2, barWidth, barH);
+                }
+            }
+            draw();
+        }
+
+        function stopLiveWave() {
+            if (waveAnimId) {
+                cancelAnimationFrame(waveAnimId);
+                waveAnimId = null;
+            }
+            if (analyserSource) {
+                analyserSource.disconnect();
+                analyserSource = null;
+            }
+            analyserNode = null;
+        }
+
+        function drawBufferWave(buffer, canvasId) {
+            const canvas = $(canvasId);
+            const ctx = canvas.getContext('2d');
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(280, Math.floor(rect.width || 360));
+            canvas.height = 68;
+
+            const data = buffer.getChannelData(0);
+            const barWidth = 2;
+            const gap = 2;
+            const barCount = Math.floor(canvas.width / (barWidth + gap));
+            const step = Math.max(1, Math.floor(data.length / barCount));
+            const centerY = canvas.height / 2;
+            const maxAmp = centerY - 6;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#3b82f6';
+
+            for (let i = 0; i < barCount; i++) {
+                let max = 0;
+                const startIdx = i * step;
+                for (let j = 0; j < step; j++) {
+                    const idx = startIdx + j;
+                    if (idx < data.length) {
+                        const val = Math.abs(data[idx]);
+                        if (val > max) max = val;
+                    }
+                }
+                const barH = Math.max(2, max * maxAmp * 2);
+                const x = i * (barWidth + gap);
+                ctx.fillRect(x, centerY - barH / 2, barWidth, barH);
+            }
+        }
+
+        function trimSilence(ctx, buffer, threshold = 0.015, padSec = 0.08) {
+            const data = buffer.getChannelData(0);
+            const sr = buffer.sampleRate;
+            let start = 0;
+            let end = data.length - 1;
+
+            while (start < data.length && Math.abs(data[start]) < threshold) start++;
+            while (end > start && Math.abs(data[end]) < threshold) end--;
+
+            const pad = Math.floor(padSec * sr);
+            start = Math.max(0, start - pad);
+            end = Math.min(data.length - 1, end + pad);
+
+            const len = Math.max(1, end - start + 1);
+            const out = ctx.createBuffer(1, len, sr);
+            out.copyToChannel(data.subarray(start, end + 1), 0);
+            return out;
+        }
+
+        async function processAndReverse(sourceBuffer, options = {}) {
+            const {
+                highpassHz = 110,
+                lowpassHz = 4500,
+                targetPeak = 0.9,
+                trim = true
+            } = options;
+
+            const baseCtx = ensureAudioCtx();
+            const workingBuf = trim ? trimSilence(baseCtx, sourceBuffer) : sourceBuffer;
+
+            const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+            const offline = new OfflineCtx(1, workingBuf.length, workingBuf.sampleRate);
+            const src = offline.createBufferSource();
+            src.buffer = workingBuf;
+
+            const hp = offline.createBiquadFilter();
+            hp.type = 'highpass';
+            hp.frequency.value = highpassHz;
+
+            const lp = offline.createBiquadFilter();
+            lp.type = 'lowpass';
+            lp.frequency.value = lowpassHz;
+
+            src.connect(hp);
+            hp.connect(lp);
+            lp.connect(offline.destination);
+            src.start();
+
+            const filtered = await offline.startRendering();
+            const data = filtered.getChannelData(0);
+
+            const reversed = new Float32Array(data.length);
+            for (let i = 0, j = data.length - 1; i < data.length; i++, j--) {
+                reversed[i] = data[j];
+            }
+
+            let peak = 0.0001;
+            for (let i = 0; i < reversed.length; i++) {
+                const abs = Math.abs(reversed[i]);
+                if (abs > peak) peak = abs;
+            }
+            const gain = Math.min(4, targetPeak / peak);
+            for (let i = 0; i < reversed.length; i++) {
+                reversed[i] = Math.max(-1, Math.min(1, reversed[i] * gain));
+            }
+
+            const out = baseCtx.createBuffer(1, reversed.length, workingBuf.sampleRate);
+            out.copyToChannel(reversed, 0);
+            return out;
+        }
+
+        function playBuffer(buffer, onDone, playbackRate = 1.0) {
+            if (!buffer) return;
+            const ctx = ensureAudioCtx();
+            const src = ctx.createBufferSource();
+            src.buffer = buffer;
+            src.playbackRate.value = playbackRate;
+            src.connect(ctx.destination);
+            src.onended = () => onDone && onDone();
+            src.start();
+        }
+
+        function goToPage(id) {
+            stopLiveWave();
+            ['page0', 'page1', 'page2', 'page3', 'page4', 'page5'].forEach((pageId) => {
+                $(pageId).classList.toggle('active', pageId === id);
+            });
+            if (id === 'page2') {
+                if (audioState.p2.revBuf) drawBufferWave(audioState.p2.revBuf, 'p2Wave');
+                else clearWave('p2Wave');
+            } else if (id === 'page3') {
+                if (audioState.p3.revBuf) drawBufferWave(audioState.p3.revBuf, 'p3Wave');
+                else clearWave('p3Wave');
+            }
+        }
+
+        function syncNamesUI() {
+            $('scoreName1').textContent = names.p1;
+            $('scoreName2').textContent = names.p2;
+            $('addPointP1').textContent = names.p1;
+            $('addPointP2').textContent = names.p2;
+        }
+
+        function syncScoresUI() {
+            $('scoreVal1').textContent = scores.p1;
+            $('scoreVal2').textContent = scores.p2;
+        }
+
+        function unlockRoundPoints() {
+            roundPointGiven = false;
+            lastAwardedPlayer = null;
+            $('addPointP1').disabled = false;
+            $('addPointP2').disabled = false;
+            $('undoPoint').disabled = true;
+        }
+
+        function awardPoint(player) {
+            if (roundPointGiven) return;
+            roundPointGiven = true;
+            lastAwardedPlayer = player;
+            scores[player] += 1;
+            syncScoresUI();
+            $('addPointP1').disabled = true;
+            $('addPointP2').disabled = true;
+            $('undoPoint').disabled = false;
+            $('p4Status').textContent = `تمت إضافة نقطة إلى ${names[player]} — يمكنك التراجع إذا أخطأت`;
+        }
+
+        function undoLastPoint() {
+            if (!roundPointGiven || !lastAwardedPlayer) return;
+            const prevName = names[lastAwardedPlayer];
+            scores[lastAwardedPlayer] = Math.max(0, scores[lastAwardedPlayer] - 1);
+            syncScoresUI();
+            unlockRoundPoints();
+            $('p4Status').textContent = `تم التراجع عن نقطة ${prevName} — اختر اللاعب الصحيح`;
+        }
+
+        function resetSlot(slot, recLabel, statusText) {
+            stopLiveWave();
+            const s = audioState[slot];
+            if (s.recorder && s.recorder.state !== 'inactive') {
+                s.recorder.stop();
+            }
+            s.chunks = [];
+            s.rawBuf = null;
+            s.revBuf = null;
+
+            if (slot === 'p2') {
+                $('p2Rec').textContent = recLabel;
+                $('p2Rev').disabled = true;
+                $('p2Next').disabled = true;
+                $('p2Status').textContent = statusText;
+                clearWave('p2Wave');
+            } else {
+                $('p3Rec').textContent = recLabel;
+                $('p3Rev').disabled = true;
+                $('p3Ok').disabled = true;
+                $('p3Status').textContent = statusText;
+                clearWave('p3Wave');
+            }
+        }
+
+        async function toggleRecord(slot, btn, statusEl, waveId, onReady) {
+            const s = audioState[slot];
+
+            if (!s.recorder || s.recorder.state === 'inactive') {
+                try {
+                    const stream = await getMicStream();
+                    s.chunks = [];
+                    s.recorder = new MediaRecorder(stream);
+
+                    s.recorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) s.chunks.push(e.data);
+                    };
+
+                    s.recorder.onstop = async () => {
+                        stopLiveWave();
+                        if (!s.chunks.length) return;
+                        statusEl.textContent = 'جاري تنقية وعكس الصوت...';
+                        const ctx = ensureAudioCtx();
+                        const blob = new Blob(s.chunks, {type: s.recorder.mimeType || 'audio/webm'});
+                        const arr = await blob.arrayBuffer();
+                        const decoded = await ctx.decodeAudioData(arr);
+                        s.rawBuf = decoded;
+                        s.revBuf = await processAndReverse(decoded);
+                        drawBufferWave(s.revBuf, waveId);
+                        onReady();
+                    };
+
+                    s.recorder.start();
+                    startLiveWave(stream, waveId);
+                    btn.textContent = 'إيقاف';
+                    statusEl.textContent = 'جاري التسجيل...';
+                } catch (err) {
+                    stopLiveWave();
+                    statusEl.textContent = 'تعذر الوصول للميكروفون';
+                }
+            } else {
+                s.recorder.stop();
+                btn.textContent = slot === 'p2' ? 'تسجيل الصوت' : 'تسجيل';
+            }
+        }
+
+        function launchConfetti() {
+            const canvas = $('confettiCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.style.display = 'block';
+
+            const colors = ['#f43f5e', '#3b82f6', '#22c55e', '#f59e0b', '#a855f7', '#06b6d4'];
+            const pieces = Array.from({length: 140}, () => ({
+                x: Math.random() * canvas.width,
+                y: -20 - Math.random() * canvas.height * 0.6,
+                w: 6 + Math.random() * 7,
+                h: 10 + Math.random() * 10,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                vy: 2.5 + Math.random() * 4.5,
+                vx: -2 + Math.random() * 4,
+                rot: Math.random() * Math.PI * 2,
+                vRot: -0.15 + Math.random() * 0.3
+            }));
+
+            let frames = 0;
+            function draw() {
+                frames++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach((p) => {
+                    p.y += p.vy;
+                    p.x += p.vx;
+                    p.rot += p.vRot;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+                if (frames < 220) {
+                    requestAnimationFrame(draw);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    canvas.style.display = 'none';
+                }
+            }
+            draw();
+        }
+
+        document.querySelectorAll('.speed-row').forEach((row) => {
+            const slot = row.dataset.slot;
+            row.querySelectorAll('.speed-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    row.querySelectorAll('.speed-btn').forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    audioState[slot].rate = parseFloat(btn.dataset.rate);
+                });
+            });
+        });
+
+        ['p1Name', 'p2Name'].forEach((id) => {
+            $(id).addEventListener('input', () => {
+                $(id).classList.remove('invalid');
+                $('p1Status').classList.remove('error');
+                $('p1Status').textContent = 'يجب إدخال اسماء زُنوج للمتابعة';
+            });
+        });
+
+        $('enterApp').addEventListener('click', () => {
+            goToPage('page1');
+        });
+
+        $('startGame').addEventListener('click', () => {
+            const n1 = $('p1Name').value.trim();
+            const n2 = $('p2Name').value.trim();
+
+            $('p1Name').classList.toggle('invalid', !n1);
+            $('p2Name').classList.toggle('invalid', !n2);
+
+            if (!n1 || !n2) {
+                $('p1Status').classList.add('error');
+                $('p1Status').textContent = 'اكتب اسم اللاعب الأول واللاعب الثاني أولاً، لا يمكن التخطي!';
+                if (!n1) $('p1Name').focus();
+                else $('p2Name').focus();
+                return;
+            }
+
+            names.p1 = n1;
+            names.p2 = n2;
+            scores.p1 = 0;
+            scores.p2 = 0;
+            syncNamesUI();
+            syncScoresUI();
+            unlockRoundPoints();
+            resetSlot('p2', 'تسجيل الصوت', 'جاهز');
+            goToPage('page2');
+        });
+
+        $('p2Reset').addEventListener('click', () => {
+            resetSlot('p2', 'تسجيل الصوت', 'تمت الإعادة — جاهز للتسجيل');
+        });
+
+        $('p2Rec').addEventListener('click', () => {
+            toggleRecord('p2', $('p2Rec'), $('p2Status'), 'p2Wave', () => {
+                $('p2Rev').disabled = false;
+                $('p2Next').disabled = false;
+                $('p2Status').textContent = 'تم التسجيل والتنقية';
+            });
+        });
+
+        $('p2Rev').addEventListener('click', () => {
+            $('p2Status').textContent = `جاري تشغيل المعكوس (${audioState.p2.rate}x)...`;
+            playBuffer(audioState.p2.revBuf, () => {
+                $('p2Status').textContent = 'انتهى التشغيل';
+            }, audioState.p2.rate);
+        });
+
+        $('p2Next').addEventListener('click', () => {
+            resetSlot('p3', 'تسجيل', 'جاهز لتسجيل المحاولة');
+            goToPage('page3');
+        });
+
+        $('p3Reset').addEventListener('click', () => {
+            resetSlot('p3', 'تسجيل', 'تمت الإعادة — جاهز للتسجيل');
+        });
+
+        $('p3Rec').addEventListener('click', () => {
+            toggleRecord('p3', $('p3Rec'), $('p3Status'), 'p3Wave', () => {
+                $('p3Rev').disabled = false;
+                $('p3Ok').disabled = false;
+                $('p3Status').textContent = 'تم التسجيل والتنقية — شغّل المعكوس ثم اضغط موافق';
+            });
+        });
+
+        $('p3Rev').addEventListener('click', () => {
+            $('p3Status').textContent = `جاري تشغيل المعكوس (${audioState.p3.rate}x)...`;
+            playBuffer(audioState.p3.revBuf, () => {
+                $('p3Status').textContent = 'انتهى التشغيل';
+            }, audioState.p3.rate);
+        });
+
+        $('p3Ok').addEventListener('click', () => {
+            unlockRoundPoints();
+            $('p4Status').textContent = 'اختر اللاعب الذي يحصل على النقطة';
+            goToPage('page4');
+        });
+
+        $('p3Back').addEventListener('click', () => {
+            goToPage('page2');
+        });
+
+        $('addPointP1').addEventListener('click', () => awardPoint('p1'));
+        $('addPointP2').addEventListener('click', () => awardPoint('p2'));
+        $('undoPoint').addEventListener('click', undoLastPoint);
+
+        $('nextRound').addEventListener('click', () => {
+            unlockRoundPoints();
+            resetSlot('p2', 'تسجيل الصوت', 'جولة جديدة — جاهز للتسجيل');
+            goToPage('page2');
+        });
+
+        $('finishGame').addEventListener('click', () => {
+            if (scores.p1 > scores.p2) {
+                $('winnerName').textContent = names.p1;
+            } else if (scores.p2 > scores.p1) {
+                $('winnerName').textContent = names.p2;
+            } else {
+                $('winnerName').textContent = 'تعادل!';
+            }
+            $('winnerScores').textContent = `${names.p1}: ${scores.p1}  |  ${names.p2}: ${scores.p2}`;
+            goToPage('page5');
+            launchConfetti();
+        });
+
+        $('playAgain').addEventListener('click', () => {
+            scores.p1 = 0;
+            scores.p2 = 0;
+            syncScoresUI();
+            unlockRoundPoints();
+            resetSlot('p2', 'تسجيل الصوت', 'جاهز');
+            goToPage('page2');
+        });
+    </script>
+</body>
+
+</html>
